@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BloodCare Network</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+</head>
+
+<body>
+
+<!-- 🔝 NAVBAR -->
+<nav>
+    <h2>🩸 BloodCare</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/dashboard">Find Blood</a>
+        <a href="/donor">Donate</a>
+    </div>
+</nav>
+
+<!-- 🌑 CONTENT -->
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

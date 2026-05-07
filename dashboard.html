@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Find Blood</h2>
+
+<input id="location" placeholder="Enter location (Hebbal)">
+<button onclick="getLocation()">Set Location</button>
+
+<input id="blood" placeholder="Blood Group">
+<button onclick="find()">Search</button>
+
+<div id="map"></div>
+<div id="result"></div>
+
+<script>
+var map = L.map('map').setView([12.9716,77.5946], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+let userLat = 12.9716;
+let userLng = 77.5946;
+
+// LOCATION SEARCH
+async function getLocation(){
+let place = document.getElementById("location").value;
+
+let res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${place}`);
+let data = await res.json();
+
+if(data.length > 0){
+userLat = data[0].lat;
+userLng = data[0].lon;
+
+map.setView([userLat,userLng], 13);
+L.marker([userLat,userLng]).addTo(map).bindPopup("Your Location").openPopup();
+}
+}
+
+// ROUTE
+async function drawRoute(lat,lng){
+let res = await fetch(`https://api.openrouteservice.org/v2/directions/driving-car?api_key=YOUR_API_KEY&start=${userLng},${userLat}&end=${lng},${lat}`);
+let data = await res.json();
+
+let coords = data.features[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+L.polyline(coords,{color:'red'}).addTo(map);
+}
+
+// SEARCH
+function find(){
+
+fetch('/find',{
+method:'POST',
+headers:{'Content-Type':'application/x-www-form-urlencoded'},
+body:`blood=${blood.value}&lat=${userLat}&lng=${userLng}`
+})
+.then(res=>res.json())
+.then(data=>{
+let html="";
+data.forEach((d,i)=>{
+html+=`
+<div class="card ${i==0?'best':''}">
+<b>${d.name}</b><br>
+📍 ${d.distance} km<br>
+⏱ ${d.time} mins<br>
+
+<a href="tel:${d.phone}" class="call-btn">📞 Call</a>
+<button onclick="drawRoute(${d.lat},${d.lng})">Route</button>
+</div>`;
+});
+document.getElementById("result").innerHTML = html;
+});
+
+fetch('/banks',{
+method:'POST',
+headers:{'Content-Type':'application/x-www-form-urlencoded'},
+body:`blood=${blood.value}`
+})
+.then(res=>res.json())
+.then(data=>{
+data.forEach(b=>{
+let color = b.alert==="LOW" ? "red":"green";
+
+L.marker([b.lat,b.lng]).addTo(map)
+.bindPopup(`<b>${b.name}</b><br>${b.location}<br>Units:${b.units}<br>Status:${b.alert}`);
+});
+});
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="form-box">
+
+<h2>Become a Donor ❤️</h2>
+
+<p style="text-align:center;margin-bottom:20px;">
+Help save lives by joining our network
+</p>
+
+<form method="POST">
+
+<input name="name" placeholder="Full Name" required>
+<input name="blood" placeholder="Blood Group (O+, A+...)" required>
+<input name="lat" placeholder="Latitude" required>
+<input name="lng" placeholder="Longitude" required>
+<input name="phone" placeholder="Phone Number" required>
+<input name="last_donation" placeholder="Days since last donation" required>
+
+<button>Register</button>
+
+</form>
+
+</div>
+
+{% endblock %}
